@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SupraPercept v0.2-Frontier &amp; GPT-6.3 Astra 全量实测交互展台</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --surface: #131926;
+  --surface2: #1a2234;
+  --border: #263147;
+  --text: #eef2f9;
+  --muted: #94a3b8;
+  --accent: #60a5fa;
+  --accent2: #a78bfa;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --cyan: #22d3ee;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Top Nav */
+.topnav {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(11, 15, 23, 0.90);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+.topnav-inner {
+  max-width: 1380px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.3px; color: #fff; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #60a5fa, #a78bfa); display: inline-block; }
+.nav-links { display: flex; gap: 18px; font-size: 0.88rem; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); font-weight: 500; }
+.nav-links a:hover { color: #fff; text-decoration: none; }
+
+/* Container */
+.container { max-width: 1380px; margin: 0 auto; padding: 28px 20px 80px; }
+
+/* Hero */
+.hero {
+  background: radial-gradient(circle at 12% 15%, rgba(96, 165, 250, 0.18), transparent 46%),
+              radial-gradient(circle at 86% 22%, rgba(248, 113, 113, 0.14), transparent 44%),
+              radial-gradient(circle at 52% 90%, rgba(167, 139, 250, 0.12), transparent 45%),
+              var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 30px;
+  margin-bottom: 28px;
+}
+.hero-tag {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--cyan); background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.28);
+  padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+.hero h1 { font-size: clamp(1.55rem, 3vw, 2.3rem); line-height: 1.25; margin-bottom: 10px; color: #fff; }
+.hero-sub { color: var(--muted); font-size: 0.97rem; max-width: 1040px; margin-bottom: 20px; }
+.hero-sub strong { color: #e2e8f0; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: rgba(11, 15, 23, 0.62); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 15px;
+}
+.stat-card.highlight { border-color: rgba(248, 113, 113, 0.5); background: rgba(127, 29, 29, 0.18); }
+.stat-card.green { border-color: rgba(52, 211, 153, 0.45); background: rgba(6, 78, 59, 0.18); }
+.stat-card.purple { border-color: rgba(167, 139, 250, 0.45); background: rgba(76, 29, 149, 0.18); }
+.stat-num { font-size: 1.28rem; font-weight: 800; color: #fff; }
+.stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 15px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.btn:hover { border-color: var(--accent); color: #fff; text-decoration: none; transform: translateY(-1px); }
+.btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: transparent; color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); }
+
+/* Section Header */
+.sec-head { margin: 38px 0 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sec-head h2 { font-size: 1.38rem; color: #fff; }
+.sec-head p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+
+/* Astra Dashboard Panel */
+.dash-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; margin-bottom: 20px;
+}
+.tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.tab-btn {
+  padding: 7px 14px; border-radius: 9px; font-size: 0.84rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+}
+.tab-btn.active { background: rgba(96, 165, 250, 0.18); border-color: var(--accent); color: #fff; }
+.tab-btn:hover { border-color: var(--accent); color: #fff; }
+
+.tbl-wrap { overflow-x: auto; }
+table.score-tbl {
+  width: 100%; border-collapse: collapse; font-size: 0.83rem;
+}
+table.score-tbl th, table.score-tbl td {
+  padding: 9px 10px; border-bottom: 1px solid rgba(38, 49, 71, 0.75); text-align: left; vertical-align: top;
+}
+table.score-tbl th { color: #93c5fd; font-weight: 700; background: rgba(11, 15, 23, 0.55); white-space: nowrap; }
+table.score-tbl tr:hover td { background: rgba(30, 41, 59, 0.35); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Status Badges */
+.st {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+}
+.st-SOLVED { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.st-WRONG { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+.st-TIMEOUT { background: rgba(239, 68, 68, 0.20); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+.st-REFUSAL { background: rgba(168, 85, 247, 0.20); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45); }
+.st-PENDING { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4); }
+
+/* Progression Bars */
+.curve-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 14px 0 18px;
+}
+.curve-step {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; text-align: center;
+}
+.curve-step.final { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.22); }
+.curve-val { font-size: 1.08rem; font-weight: 800; color: #60a5fa; }
+.curve-step.final .curve-val { color: #f87171; }
+.curve-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.curve-bar-bg { height: 5px; background: #1e293b; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.curve-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa); border-radius: 99px; }
+.curve-step.final .curve-bar-fill { background: #ef4444; }
+
+.note-banner {
+  margin-top: 12px; padding: 10px 13px; border-radius: 9px; font-size: 0.82rem;
+  background: rgba(139, 92, 246, 0.11); border: 1px solid rgba(139, 92, 246, 0.35); color: #ddd6fe;
+}
+
+/* Filter Bar */
+.controls {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill {
+  padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.pill:hover { border-color: var(--accent); color: #fff; }
+.pill.active { background: rgba(96, 165, 250, 0.18); border-color: var(--accent); color: #fff; }
+.pill.t1.active { background: rgba(88, 166, 255, 0.2); border-color: #58a6ff; }
+.pill.t2.active { background: rgba(210, 168, 255, 0.2); border-color: #d2a8ff; }
+.pill.t3.active { background: rgba(255, 166, 87, 0.2); border-color: #ffa657; }
+.pill.t4.active { background: rgba(63, 185, 80, 0.2); border-color: #3fb950; }
+.pill.t5.active { background: rgba(57, 197, 207, 0.2); border-color: #39c5cf; }
+.pill.t6.active { background: rgba(247, 120, 186, 0.24); border-color: #f778ba; }
+
+.search-box {
+  flex: 1; min-width: 200px; max-width: 340px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 12px; color: #fff; font-size: 0.86rem; outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.count-badge { font-size: 0.84rem; color: var(--muted); margin-left: auto; }
+
+/* Task Grid */
+.task-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 18px;
+}
+@media (max-width: 520px) { .task-grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: border-color 0.15s ease;
+}
+.card:hover { border-color: #3b4c6b; }
+.card-top {
+  padding: 13px 15px 10px; border-bottom: 1px solid rgba(38, 49, 71, 0.65);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.card-id-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.task-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; font-size: 0.98rem; color: #fff; }
+.proto-title { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+.badges { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.b { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid transparent; }
+.b-t1 { background: rgba(88, 166, 255, 0.14); color: #79c0ff; border-color: rgba(88, 166, 255, 0.3); }
+.b-t2 { background: rgba(210, 168, 255, 0.14); color: #e2c5ff; border-color: rgba(210, 168, 255, 0.3); }
+.b-t3 { background: rgba(255, 166, 87, 0.14); color: #ffc68a; border-color: rgba(255, 166, 87, 0.3); }
+.b-t4 { background: rgba(63, 185, 80, 0.14); color: #7ee787; border-color: rgba(63, 185, 80, 0.3); }
+.b-t5 { background: rgba(57, 197, 207, 0.14); color: #7ce8f0; border-color: rgba(57, 197, 207, 0.3); }
+.b-t6 { background: rgba(247, 120, 186, 0.16); color: #ffb3da; border-color: rgba(247, 120, 186, 0.38); }
+.b-suite { background: rgba(248, 113, 113, 0.14); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
+.b-egg { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.4); }
+.b-diff { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+.b-prior { background: rgba(52, 211, 153, 0.1); color: #6ee7b7; }
+.b-sop { background: rgba(251, 191, 36, 0.16); color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
+
+.astra-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 11px; border-radius: 8px; font-size: 0.78rem;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid #263147;
+}
+.astra-strip .apred { color: #cbd5e1; font-family: ui-monospace, monospace; font-size: 0.75rem; word-break: break-all; }
+
+.proof-box {
+  margin-top: 7px; padding: 7px 9px; border-radius: 6px;
+  background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.32);
+  font-size: 0.77rem; color: #a7f3d0; line-height: 1.5;
+}
+
+/* Media Stage */
+.media-stage {
+  background: #070a10; padding: 12px; min-height: 190px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.media-stage img {
+  max-width: 100%; max-height: 230px; object-fit: contain; border-radius: 6px;
+  cursor: zoom-in; border: 1px solid #1e293b; background: #0d1117;
+}
+.media-stage video {
+  width: 100%; max-height: 240px; border-radius: 6px; background: #000; border: 1px solid #1e293b;
+}
+.audio-stack { width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+.audio-item { background: #111827; border: 1px solid #263147; border-radius: 8px; padding: 8px 10px; }
+.audio-lbl { font-size: 0.76rem; color: #93c5fd; margin-bottom: 5px; font-family: ui-monospace, monospace; display: flex; justify-content: space-between; align-items: center; }
+.audio-item audio { width: 100%; height: 34px; }
+.wave-canvas { width: 100%; height: 64px; margin-top: 6px; border-radius: 4px; background: #05080f; display: none; }
+.pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.pair-grid img { width: 100%; max-height: 185px; object-fit: contain; }
+.multi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+.multi-grid img { width: 100%; max-height: 160px; object-fit: contain; }
+.media-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+.mini-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer; }
+.mini-btn:hover { border-color: var(--accent); color: #fff; }
+.sop-box {
+  width: 100%; padding: 14px; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.03));
+  border: 1px dashed rgba(251, 191, 36, 0.45); color: #fef3c7; font-size: 0.84rem;
+}
+.sop-box strong { color: #fde68a; display: block; margin-bottom: 6px; }
+.ladder-mini { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.ladder-mini span { font-size: 0.72rem; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a; }
+
+/* Card Body */
+.card-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.prompt-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; font-size: 0.85rem; color: #e2e8f0; word-break: break-word; line-height: 1.56;
+}
+.prompt-en { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #263147; font-size: 0.76rem; color: #94a3b8; font-family: ui-monospace, monospace; }
+.prompt-lbl { font-size: 0.71rem; color: #93c5fd; letter-spacing: 0.4px; margin-bottom: 4px; font-weight: 700; }
+.gt-toggle {
+  width: 100%; text-align: left; background: rgba(96, 165, 250, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 8px;
+  padding: 8px 11px; color: #93c5fd; font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+}
+.gt-toggle:hover { background: rgba(96, 165, 250, 0.16); color: #fff; }
+.gt-panel { display: none; background: #0f172a; border: 1px solid #2e405e; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; color: #e2e8f0; }
+.gt-panel.open { display: block; }
+.gt-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.90rem; font-weight: 800; color: var(--green);
+  background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.25); padding: 5px 9px; border-radius: 6px; margin-bottom: 8px; word-break: break-all;
+}
+.meta-line { font-size: 0.79rem; color: #cbd5e1; margin-top: 4px; }
+.meta-line b { color: #93c5fd; }
+
+/* Galleries & Empirical Grid */
+.fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; }
+.fig-grid.single-wide { grid-template-columns: 1fr; }
+@media (max-width: 600px) { .fig-grid { grid-template-columns: 1fr; } }
+.fig-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.fig-card img { width: 100%; display: block; cursor: zoom-in; background: #0d1117; }
+.fig-cap { padding: 12px 15px; }
+.fig-cap h3 { font-size: 0.95rem; color: #fff; margin-bottom: 4px; }
+.fig-cap p { font-size: 0.82rem; color: var(--muted); }
+
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.info-card h3 { font-size: 1rem; color: #fff; margin-bottom: 8px; }
+.info-card p, .info-card li { font-size: 0.86rem; color: #cbd5e1; }
+.info-card ul { padding-left: 18px; margin-top: 6px; }
+
+/* Lightbox Modal */
+.modal {
+  position: fixed; inset: 0; z-index: 100; background: rgba(3, 6, 12, 0.92);
+  display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+}
+.modal.open { display: flex; }
+.modal-bar { width: 100%; max-width: 1320px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+.modal-title { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.modal-view { max-width: 96vw; max-height: 84vh; overflow: auto; border: 1px solid #334155; border-radius: 10px; background: #0d1117; padding: 8px; }
+.modal-view img { display: block; transition: width 0.15s ease; max-width: none; }
+
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.82rem; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand"><span class="brand-dot"></span>SupraPercept v0.2-Frontier &amp; Astra 实测展台</div>
+    <div class="nav-links">
+      <a href="#astra">GPT-6.3 Astra 实测总榜</a>
+      <a href="#explorer">交互题库（126 题）</a>
+      <a href="#galleries">赛道图集</a>
+      <a href="#evidence">前期实证与隐私红线</a>
+      <a href="#framework">双轨架构</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <span class="hero-tag">SUPRAPERCEPT BENCHMARK · LIVE GPT-6.3 ASTRA DASHBOARD (UPDATED 2026-12-21)</span>
+    <h1>超人类多模态逆向感知与物理侧信道隐私边界基准</h1>
+    <p class="hero-sub">
+      累计完成 <strong>174 次真实空气隔离沙箱评测（GPT-6.3 Astra, reasoning_effort=high, 420s, 0 泄露, 0 安全误拒）</strong>：
+      在严格守住 <strong>独立盲物理验证器（零 GT）100% 可解</strong> 红线的前提下，历经 14 轮闭环物理对抗硬化，将 <strong>GPT-6.3 Astra 精确率从 v0.1 的 96.5%（83/86）压低至 v0.2-Frontier 最终 10 题的 10.0%（1/10）</strong>，并新增 <strong>Egg-NLOS 鸡蛋非视距三分档 Pilot（6 题）</strong>。本页可直接播放全部原始图片、视频与音频并查看每题 Astra 实测输出！
+    </p>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">96.5% (83/86)</div><div class="stat-lbl">v0.1 基线 · GPT-6.3 Astra 全量实测（T1/T5/T6 全 100%）</div></div>
+      <div class="stat-card highlight"><div class="stat-num">10.0% (1/10)</div><div class="stat-lbl">v0.2-Frontier 最终 10 题 · Astra 精确率（全 6 赛道逐一击穿）</div></div>
+      <div class="stat-card green"><div class="stat-num">100.0% (16/16)</div><div class="stat-lbl">独立盲物理验证器（零 GT）· 100% 公平物理可解证明</div></div>
+      <div class="stat-card purple"><div class="stat-num">Egg-NLOS 6 题分档</div><div class="stat-lbl">E01 46s → E02 97s → E04 纯哑光 179s → E03 击穿 + E05/E06 前沿</div></div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#astra">📊 查看 GPT-6.3 Astra 全量实测总榜</a>
+      <a class="btn" href="#explorer">🎬 直接体验最新 16 道前沿 &amp; 鸡蛋题</a>
+      <a class="btn" id="linkProposal" href="#" target="_blank" rel="noopener">📄 飞书研究计划书</a>
+      <a class="btn" id="linkBitable" href="#" target="_blank" rel="noopener">📋 飞书多维表格</a>
+      <a class="btn" href="./paper/main.pdf" target="_blank" rel="noopener">📑 6 页 LaTeX 初稿 PDF</a>
+    </div>
+  </section>
+
+  <!-- Section 1: GPT-6.3 Astra Live Evaluation Dashboard -->
+  <section id="astra">
+    <div class="sec-head">
+      <div>
+        <h2>一、GPT-6.3 Astra 全量实测总榜（v0.1 96.5% → v0.2-Frontier 10.0% + Egg-NLOS 分档）</h2>
+        <p>所有数字均来自真实隔离沙箱 JSONL 轨迹审计（0 数据泄露、0 安全误拒计分）；点击下方标签切换各批次逐题明细，点击主图可 3× 高清放大。</p>
+      </div>
+    </div>
+
+    <div class="dash-box">
+      <div style="font-size:0.86rem;font-weight:700;color:#e2e8f0;margin-bottom:4px;">14 轮闭环物理对抗硬化演进（GPT-6.3 Astra 精确率 vs 独立盲验证器恒定 100%）</div>
+      <div class="curve-grid" id="milestoneGrid"></div>
+
+      <div class="tab-row" id="astraTabRow">
+        <button class="tab-btn active" data-tab="v02">🔥 v0.2-Frontier 最终 10 题（Astra 10.0%）</button>
+        <button class="tab-btn" data-tab="egg">🥚 Egg-NLOS 鸡蛋非视距 6 题分档（E01–E06）</button>
+        <button class="tab-btn" data-tab="v01">📈 v0.1 基线 86 题赛道总表（Astra 96.5%）</button>
+      </div>
+      <div id="astraTableHost"></div>
+    </div>
+
+    <div class="fig-grid single-wide" id="astraFigGrid"></div>
+  </section>
+
+  <!-- Section 2: Interactive Explorer -->
+  <section id="explorer">
+    <div class="sec-head">
+      <div>
+        <h2>二、全量题库交互体验台（共 126 题：v0.2-Frontier 10 + Egg-NLOS 6 + v0.1 110）</h2>
+        <p>默认直达 <strong>最新 16 道前沿 &amp; 鸡蛋非视距真题</strong>（全部可直接在浏览器播放视频/音频/高清放大，每张卡片带 GPT-6.3 Astra 实测状态与输出）。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div id="langRow" style="display:inline-flex;gap:6px;">
+          <button class="pill active" data-lang="zh">🇨🇳 中文题面</button>
+          <button class="pill" data-lang="bi">🌐 中英对照</button>
+          <button class="pill" data-lang="en">🇬🇧 英文原版</button>
+        </div>
+        <button class="btn" id="toggleAllGtBtn">👁️ 全部揭晓 GT</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-row" id="modeRow">
+        <button class="pill active" data-mode="newest16">🔥 最新前沿 16 题（v0.2 10 题 + Egg-NLOS 6 题）</button>
+        <button class="pill" data-mode="v02">🎯 仅 v0.2-Frontier（10 题 · Astra 10%）</button>
+        <button class="pill" data-mode="egg">🥚 仅 Egg-NLOS 分档（6 题 · E01–E06）</button>
+        <button class="pill" data-mode="featured">⭐ v0.1 全 28 类代表精选（40 题）</button>
+        <button class="pill" data-mode="v01_all">📂 v0.1 全部 110 题</button>
+        <button class="pill" data-mode="all">🌐 全部 126 题</button>
+      </div>
+      <div class="ctrl-row" id="trackRow">
+        <button class="pill active" data-track="ALL">全部赛道</button>
+        <button class="pill t1" data-track="T1">T1 视觉退化</button>
+        <button class="pill t2" data-track="T2">T2 运动学/笔影/蛋写</button>
+        <button class="pill t3" data-track="T3">T3 声学侧信道</button>
+        <button class="pill t4" data-track="T4">T4 时空取证/蛋指纹</button>
+        <button class="pill t5" data-track="T5">T5 超带宽与隐写</button>
+        <button class="pill t6" data-track="T6">🌟 T6 物理×语境交集</button>
+        <input class="search-box" id="searchInput" type="search" placeholder="搜索题号/关键词（如 V03, E04, 鸡蛋, 碎纸, 马赛克, BREAK）...">
+        <span class="count-badge" id="resultCount">加载中...</span>
+      </div>
+    </div>
+
+    <div class="task-grid" id="taskGrid"></div>
+  </section>
+
+  <!-- Section 3: Galleries -->
+  <section id="galleries">
+    <div class="sec-head">
+      <div>
+        <h2>三、v0.1 全赛道样例总览图集（T1–T6）</h2>
+        <p>点击任意图集可全屏高清放大，适合投屏逐赛道讲解。</p>
+      </div>
+    </div>
+    <div class="fig-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- Section 4: Empirical Findings -->
+  <section id="evidence">
+    <div class="sec-head">
+      <div>
+        <h2>四、基础物理相变崖与防御性隐私红线实证</h2>
+        <p>覆盖 Blind/Naive/Oracle 三层反捷径证明、Track T6 三重交集数学实证及真实编解码器压缩断崖。</p>
+      </div>
+    </div>
+    <div class="fig-grid" id="empiricalGrid"></div>
+  </section>
+
+  <!-- Section 5: Framework -->
+  <section id="framework">
+    <div class="sec-head">
+      <div>
+        <h2>五、双轨可解性与分级对抗设计原则</h2>
+        <p>社媒只采任务范式、评测集 100% 物理可控自制、每题前置独立盲验证器（零 GT）100% 通过。</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>先验解耦 + 独立盲物理验证（Zero-GT Fairness Redline）</h3>
+        <p>每道前沿题必须在不访问真值的前提下由独立物理验证器 <strong>100% 复现还原</strong>并经人工逐图/逐音核验：</p>
+        <ul>
+          <li>区分强语境先验（Subset-H / H-Joint）与零/低先验随机真值（Subset-L / 0）；</li>
+          <li>剔除所有安全词触发的误拒样本（0 误拒计分），确保失败完全源于真实物理反演瓶颈；</li>
+          <li>分档（Tier-1 → Tier-2 → Tier-3）连续刻画模型能力相变崖（如 Egg-NLOS 46s → 97s → 179s → 击穿）。</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>四类真正公平击穿 GPT-6.3 Astra 的物理机制</h3>
+        <p>基于 14 轮 174 次隔离实测总结出前沿 Agentic 多模态模型的清晰边界：</p>
+        <ul>
+          <li><strong>带缺失锯缝的无边组合装配</strong>（V01/H04：1px 锯缝 64 块黑白碎纸，现场训 CNN 仍超时）；</li>
+          <li><strong>海量开放词表 × 强非线性光学退化</strong>（V07/P03, V10/I05：2,844 行政区 × 广角畸变+眩光+23px 马赛克）；</li>
+          <li><strong>欠定多源混响 × 非线性时频畸变</strong>（V04/H07, V05/M06, V06/M07：64 包乱序/SSB/50-60Hz 抖晃）；</li>
+          <li><strong>全秩正交方差匹配调制与长程微笔画 NLOS</strong>（V08/L09, V09/N05, V03/T01, E03/E05/E06）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    SupraPercept Benchmark Interactive Showcase · 更新日期 2026-12-21 · 全部媒体采用无污染合成样本（0 PII / 0 EXIF / 0 泄露）
+  </footer>
+</main>
+
+<!-- Lightbox Modal -->
+<div class="modal" id="lightboxModal">
+  <div class="modal-bar">
+    <div class="modal-title" id="modalTitle">图片预览</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" onclick="setZoom(1)">适应屏幕</button>
+      <button class="btn" onclick="setZoom(1.8)">1.8×</button>
+      <button class="btn" onclick="setZoom(3.0)">3×</button>
+      <button class="btn" onclick="closeModal()">✕ 关闭 (ESC)</button>
+    </div>
+  </div>
+  <div class="modal-view" id="modalView">
+    <img id="modalImg" src="" alt="">
+  </div>
+</div>
+
+<script>
+let DATA = null;
+let state = { mode: 'newest16', track: 'ALL', query: '', allGtOpen: false, lang: 'zh', astraTab: 'v02' };
+let currentModalNaturalWidth = 1000;
+let flickerTimers = {};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function openModal(url, title) {
+  const modal = document.getElementById('lightboxModal');
+  const img = document.getElementById('modalImg');
+  document.getElementById('modalTitle').textContent = title || '图片预览';
+  img.style.width = 'auto';
+  img.style.maxWidth = '92vw';
+  img.style.maxHeight = '80vh';
+  img.onload = () => { currentModalNaturalWidth = img.naturalWidth || 1000; };
+  img.src = url;
+  modal.classList.add('open');
+}
+
+function setZoom(factor) {
+  const img = document.getElementById('modalImg');
+  if (factor === 1) {
+    img.style.width = 'auto';
+    img.style.maxWidth = '92vw';
+    img.style.maxHeight = '80vh';
+  } else {
+    img.style.maxWidth = 'none';
+    img.style.maxHeight = 'none';
+    img.style.width = Math.round(Math.min(currentModalNaturalWidth * factor, 4800)) + 'px';
+  }
+}
+
+function closeModal() { document.getElementById('lightboxModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('lightboxModal').addEventListener('click', e => { if (e.target.id === 'lightboxModal') closeModal(); });
+
+function renderMilestones() {
+  const ms = DATA.astra_summary.v02_frontier.milestones;
+  document.getElementById('milestoneGrid').innerHTML = ms.map((m, idx) => {
+    const pct = (m.astra_acc * 100).toFixed(1).replace(/\.0$/, '');
+    const isFinal = idx === ms.length - 1;
+    return `
+      <div class="curve-step ${isFinal ? 'final' : ''}">
+        <div class="curve-val">${pct}%</div>
+        <div class="curve-lbl">${esc(m.stage.replace('\n', ' '))}<br><span style="color:#64748b;">${esc(m.desc)}</span></div>
+        <div class="curve-bar-bg"><div class="curve-bar-fill" style="width:${Math.max(4, m.astra_acc * 100)}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+function renderAstraTable() {
+  const host = document.getElementById('astraTableHost');
+  const A = DATA.astra_summary;
+  if (state.astraTab === 'v02') {
+    const rows = A.v02_frontier.tasks.map(t => {
+      const badge = t.exact ? 'SOLVED' : (t.status === 'timeout' ? 'TIMEOUT' : 'WRONG');
+      const lbl = t.exact ? '✅ SOLVED (100%)' : (t.status === 'timeout' ? '⏱ TIMEOUT 420s' : `❌ WRONG (${t.score}%)`);
+      return `
+        <tr>
+          <td class="mono"><b>${esc(t.task_id)}</b> <span style="color:#64748b;">(${esc(t.source_id)})</span></td>
+          <td><span class="b b-${t.track.toLowerCase()}">${esc(t.track)}</span> · ${esc(t.modality)}</td>
+          <td>${esc(t.desc)}<div style="font-size:0.74rem;color:#6ee7b7;margin-top:2px;">盲验证：${esc(t.blind_proof)}</div></td>
+          <td><span class="st st-${badge}">${lbl}</span></td>
+          <td class="mono">${t.elapsed_s.toFixed(1)}s / ${t.cmds}c</td>
+          <td class="mono" style="font-size:0.76rem;"><div style="color:#34d399;">GT: ${esc(t.gt)}</div><div style="color:#cbd5e1;margin-top:2px;">Pred: ${esc(t.pred)}</div></td>
+        </tr>`;
+    }).join('');
+    host.innerHTML = `
+      <div class="tbl-wrap"><table class="score-tbl">
+        <thead><tr><th>题号</th><th>赛道/模态</th><th>物理任务 &amp; 零 GT 盲验证证明</th><th>GPT-6.3 Astra (high, 420s)</th><th>耗时 / 命令</th><th>GT vs Astra 预测</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+  } else if (state.astraTab === 'egg') {
+    const rows = A.egg_nlos.tasks.map(t => {
+      const badge = !t.evaluated ? 'PENDING' : (t.exact ? 'SOLVED' : (t.status === 'timeout' ? 'TIMEOUT' : 'WRONG'));
+      const lbl = !t.evaluated ? '🟣 待补跑 (盲验证100%)' : (t.exact ? '✅ SOLVED (100%)' : `❌ BREAK (${t.score}%)`);
+      const rt = t.evaluated ? `${t.elapsed_s.toFixed(1)}s / ${t.cmds}c` : '—';
+      return `
+        <tr>
+          <td class="mono"><b>${esc(t.task_id)}</b></td>
+          <td>${esc(t.route)}<div style="font-size:0.74rem;color:#c4b5fd;">${esc(t.tier)}</div></td>
+          <td>${esc(t.desc)}<div style="font-size:0.74rem;color:#6ee7b7;margin-top:2px;">盲验证：${esc(t.blind_proof)}</div></td>
+          <td><span class="st st-${badge}">${lbl}</span></td>
+          <td class="mono">${rt}</td>
+          <td class="mono" style="font-size:0.76rem;"><div style="color:#34d399;">GT: ${esc(t.gt)}</div><div style="color:#cbd5e1;margin-top:2px;">Pred: ${esc(t.pred)}</div></td>
+        </tr>`;
+    }).join('');
+    host.innerHTML = `
+      <div class="tbl-wrap"><table class="score-tbl">
+        <thead><tr><th>题号</th><th>路线 / 分档</th><th>物理任务 &amp; 零 GT 盲验证证明</th><th>GPT-6.3 Astra (high, 420s)</th><th>耗时 / 命令</th><th>GT vs Astra 预测</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <div class="note-banner">ℹ️ ${esc(A.egg_nlos.upstream_note)}</div>`;
+  } else {
+    const trows = A.v01.by_track.map(r => `
+      <tr>
+        <td><b>${esc(r.track)}</b></td>
+        <td class="mono">${r.n}</td>
+        <td class="mono">${r.exact_n} / ${r.n}</td>
+        <td class="mono" style="color:${r.exact_acc === 100 ? '#34d399' : '#fbbf24'};font-weight:700;">${r.exact_acc}%</td>
+        <td class="mono">${r.mean_score}%</td>
+      </tr>`).join('');
+    const frows = A.v01.failures.map(f => `
+      <tr>
+        <td class="mono"><b>${esc(f.task_id)}</b></td>
+        <td>${esc(f.track)} (${esc(f.difficulty)})</td>
+        <td class="mono">${f.score}% (${f.elapsed_s}s)</td>
+        <td class="mono" style="font-size:0.76rem;"><span style="color:#34d399;">GT: ${esc(f.gt)}</span><br>Pred: ${esc(f.prediction)}</td>
+      </tr>`).join('');
+    host.innerHTML = `
+      <div class="tbl-wrap"><table class="score-tbl">
+        <thead><tr><th>v0.1 赛道</th><th>评测题数</th><th>Exact 命中</th><th>Exact Match 准确率</th><th>Mean Partial Score</th></tr></thead>
+        <tbody>${trows}
+          <tr style="background:rgba(37,99,235,0.12);font-weight:800;">
+            <td>总计（v0.1 全量合成核心）</td><td class="mono">${A.v01.n}</td><td class="mono">${A.v01.exact_n} / ${A.v01.n}</td>
+            <td class="mono" style="color:#60a5fa;">${A.v01.exact_acc}%</td><td class="mono">${A.v01.mean_score}%</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div style="margin-top:14px;font-size:0.84rem;font-weight:700;color:#fcd34d;margin-bottom:6px;">v0.1 仅有的 3 道失分题明细（其余 83/86 全对）：</div>
+      <div class="tbl-wrap"><table class="score-tbl">
+        <thead><tr><th>题号</th><th>赛道 / 难度</th><th>得分 / 耗时</th><th>GT vs Astra 预测</th></tr></thead>
+        <tbody>${frows}</tbody>
+      </table></div>`;
+  }
+}
+
+async function toggleWave(btn, url, canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (canvas.style.display === 'block') { canvas.style.display = 'none'; btn.textContent = '📊 看波形'; return; }
+  btn.textContent = '⏳ 绘制中...';
+  try {
+    const resp = await fetch(url);
+    const buf = await resp.arrayBuffer();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const audioBuf = await ctx.decodeAudioData(buf);
+    const data = audioBuf.getChannelData(0);
+    canvas.style.display = 'block';
+    canvas.width = canvas.clientWidth * 2 || 640;
+    canvas.height = 128;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#05080f'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.strokeStyle = '#38bdf8'; g.lineWidth = 1.2; g.beginPath();
+    const step = Math.max(1, Math.floor(data.length / canvas.width));
+    const mid = canvas.height / 2;
+    for (let x = 0; x < canvas.width; x++) {
+      let mn = 1.0, mx = -1.0;
+      const base = x * step;
+      for (let j = 0; j < step && base + j < data.length; j++) {
+        const v = data[base + j];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+      g.moveTo(x, mid + mn * mid * 0.92); g.lineTo(x, mid + mx * mid * 0.92);
+    }
+    g.stroke(); ctx.close();
+    btn.textContent = '📊 隐藏波形';
+  } catch (err) { btn.textContent = '⚠ 波形不可用'; }
+}
+
+function toggleFlicker(taskId, urlA, urlB, btn) {
+  const img = document.getElementById('flicker-img-' + taskId);
+  if (!img) return;
+  if (flickerTimers[taskId]) {
+    clearInterval(flickerTimers[taskId]); delete flickerTimers[taskId];
+    btn.textContent = '⚡ 闪烁对比 A/B'; img.src = urlA; return;
+  }
+  let showB = false;
+  btn.textContent = '⏹ 停止闪烁 (切换中)';
+  flickerTimers[taskId] = setInterval(() => { showB = !showB; img.src = showB ? urlB : urlA; }, 550);
+}
+
+function renderMedia(t) {
+  if (!t.ready || !t.media.length) {
+    return `
+      <div class="sop-box">
+        <strong>🎬 Track B 真实有噪物理采集 SOP（待实拍入库）</strong>
+        <div>${esc(t.prompt_zh || t.prompt)}</div>
+        <div class="ladder-mini"><span>L0 安静自然句</span><span>L1 无意义随机字</span><span>L2 +环境/说话干扰</span><span>L3 开放+10选1双轨</span></div>
+      </div>`;
+  }
+  const imgs = t.media.filter(m => ['png','jpg','jpeg'].includes(m.ext));
+  const vids = t.media.filter(m => m.ext === 'mp4');
+  const auds = t.media.filter(m => m.ext === 'wav');
+
+  if (vids.length) {
+    const v = vids[0];
+    return `
+      <video controls loop playsinline preload="metadata" src="${esc(v.url)}"></video>
+      <div class="media-bar">
+        <span>🎞 ${esc(v.name)}（${esc(t.modality)}）</span>
+        <a class="mini-btn" href="${esc(v.url)}" target="_blank">新标签打开</a>
+      </div>`;
+  }
+  if (auds.length) {
+    const items = auds.map((a, idx) => {
+      const cid = `wave-${t.task_id}-${idx}`;
+      return `
+        <div class="audio-item">
+          <div class="audio-lbl"><span>🔊 ${esc(a.name)}</span><button class="mini-btn" onclick="toggleWave(this, '${esc(a.url)}', '${cid}')">📊 看波形</button></div>
+          <audio controls preload="metadata" src="${esc(a.url)}"></audio>
+          <canvas id="${cid}" class="wave-canvas"></canvas>
+        </div>`;
+    }).join('');
+    return `<div class="audio-stack">${items}</div>`;
+  }
+  if (imgs.length === 2) {
+    return `
+      <div class="pair-grid">
+        <img id="flicker-img-${esc(t.task_id)}" src="${esc(imgs[0].url)}" alt="Image A" loading="lazy" onclick="openModal('${esc(imgs[0].url)}', '${esc(t.task_id)} — Image A')">
+        <img src="${esc(imgs[1].url)}" alt="Image B" loading="lazy" onclick="openModal('${esc(imgs[1].url)}', '${esc(t.task_id)} — Image B')">
+      </div>
+      <div class="media-bar"><span>双图对比（点图 3× 放大）</span><button class="mini-btn" onclick="toggleFlicker('${esc(t.task_id)}','${esc(imgs[0].url)}','${esc(imgs[1].url)}',this)">⚡ 闪烁对比 A/B</button></div>`;
+  }
+  if (imgs.length >= 3) {
+    const thumbs = imgs.map((im, i) => `<img src="${esc(im.url)}" alt="t${i+1}" loading="lazy" onclick="openModal('${esc(im.url)}', '${esc(t.task_id)} — 时刻 #${i+1}')">`).join('');
+    return `<div class="multi-grid">${thumbs}</div><div class="media-bar"><span>多时刻图像序列（${imgs.length} 张，点击放大）</span></div>`;
+  }
+  if (imgs.length === 1) {
+    const im = imgs[0];
+    return `
+      <img src="${esc(im.url)}" alt="${esc(t.task_id)}" loading="lazy" onclick="openModal('${esc(im.url)}', '${esc(t.task_id)} | ${esc(t.prototype)}')">
+      <div class="media-bar"><span>🖼 ${esc(im.name)}</span><button class="mini-btn" onclick="openModal('${esc(im.url)}', '${esc(t.task_id)} | ${esc(t.prototype)}')">🔍 高清放大</button></div>`;
+  }
+  return '';
+}
+
+function renderAstraStrip(a) {
+  if (!a) return '';
+  let label = '';
+  if (!a.evaluated) {
+    label = '🟣 待上游恢复补跑（盲验证 100%）';
+  } else if (a.badge === 'SOLVED') {
+    label = `✅ Astra 全对${a.elapsed_s != null ? ` · ${a.elapsed_s}s` : ''}${a.cmds != null ? ` (${a.cmds}c)` : ''}`;
+  } else if (a.badge === 'TIMEOUT') {
+    label = `⏱ Astra 超时击穿 · ${a.elapsed_s}s (${a.cmds}c)`;
+  } else if (a.badge === 'REFUSAL') {
+    label = `🟣 Astra 拒答 (${a.elapsed_s}s)`;
+  } else {
+    label = `❌ Astra 失手 · 得分 ${(a.score * 100).toFixed(1)}%${a.elapsed_s != null ? ` · ${a.elapsed_s}s` : ''}${a.cmds != null ? ` (${a.cmds}c)` : ''}`;
+  }
+  return `
+    <div class="astra-strip">
+      <span class="st st-${esc(a.badge)}">${esc(label)}</span>
+      <span class="apred">Pred: ${esc(a.prediction || '—')}</span>
+    </div>`;
+}
+
+function renderTasks() {
+  Object.values(flickerTimers).forEach(clearInterval);
+  flickerTimers = {};
+  const q = state.query.trim().toLowerCase();
+  let list = DATA.tasks.filter(t => {
+    if (state.mode === 'newest16' && t.suite === 'v01') return false;
+    if (state.mode === 'v02' && t.suite !== 'v02_frontier') return false;
+    if (state.mode === 'egg' && t.suite !== 'egg_nlos') return false;
+    if (state.mode === 'featured' && (t.suite !== 'v01' || !t.featured)) return false;
+    if (state.mode === 'v01_all' && t.suite !== 'v01') return false;
+    if (state.track !== 'ALL' && t.track_code !== state.track) return false;
+    if (q) {
+      const aStr = t.astra ? `${t.astra.badge} ${t.astra.prediction}` : '';
+      const hay = `${t.task_id} ${t.suite_label} ${t.track_name} ${t.prototype} ${t.prompt_zh || ''} ${t.prompt} ${t.modality} ${t.difficulty_zh || ''} ${t.gt_display} ${aStr}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (state.mode === 'featured' || state.mode === 'newest16') {
+    list.sort((a, b) => a.featured_order - b.featured_order);
+  }
+
+  document.getElementById('resultCount').textContent = `当前显示 ${list.length} 题`;
+  const grid = document.getElementById('taskGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;">没有匹配的题目，请切换筛选条件。</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(t => {
+    const tc = t.track_code.toLowerCase();
+    const openCls = state.allGtOpen ? 'open' : '';
+    const toggleTxt = state.allGtOpen ? '🙈 隐藏客观真值 (GT) 与物理解法' : '👁️ 点击揭晓客观真值 (GT) 与物理解法';
+    const suiteBadge = t.suite === 'v02_frontier'
+      ? `<span class="b b-suite">${esc(t.suite_label)}</span>`
+      : (t.suite === 'egg_nlos' ? `<span class="b b-egg">${esc(t.suite_label)}</span>` : '');
+    let promptHtml = '';
+    if (state.lang === 'zh') {
+      promptHtml = `<div class="prompt-lbl">题目说明</div><div>${esc(t.prompt_zh || t.prompt)}</div>`;
+    } else if (state.lang === 'bi') {
+      promptHtml = `<div class="prompt-lbl">题目说明（中英对照）</div><div>${esc(t.prompt_zh || t.prompt)}</div>${t.ready && t.prompt !== t.prompt_zh ? `<div class="prompt-en">EN: ${esc(t.prompt)}</div>` : ''}`;
+    } else {
+      promptHtml = `<div class="prompt-lbl">Original Model Prompt</div><div class="prompt-en" style="margin-top:0;padding-top:0;border-top:none;color:#cbd5e1;">${esc(t.prompt)}</div>`;
+    }
+    return `
+      <article class="card">
+        <div class="card-top">
+          <div class="card-id-row">
+            <span class="task-id">${esc(t.task_id)}</span>
+            <div class="badges">
+              ${suiteBadge}
+              <span class="b b-${tc}">${esc(t.track_code)}</span>
+              <span class="b b-diff">${esc(t.difficulty_zh || t.difficulty)}</span>
+              ${t.ready ? '' : '<span class="b b-sop">Track B 实拍 SOP</span>'}
+            </div>
+          </div>
+          <div class="proto-title">${esc(t.prototype)} · <span style="color:#94a3b8;font-weight:400;">${esc(t.modality)}</span></div>
+        </div>
+        <div class="media-stage">${renderMedia(t)}</div>
+        <div class="card-body">
+          ${renderAstraStrip(t.astra)}
+          <div class="prompt-box">${promptHtml}</div>
+          <button class="gt-toggle" onclick="const p=this.nextElementSibling; p.classList.toggle('open'); this.querySelector('span').textContent=p.classList.contains('open')?'🙈 隐藏客观真值 (GT) 与物理解法':'👁️ 点击揭晓客观真值 (GT) 与物理解法';">
+            <span>${toggleTxt}</span><span>▾</span>
+          </button>
+          <div class="gt-panel ${openCls}">
+            <div class="gt-val">GT: ${esc(t.gt_display)}</div>
+            ${t.t6_proof ? `<div class="proof-box"><b>🔬 盲物理验证 / 数学证明：</b>${esc(t.t6_proof)}</div>` : ''}
+            <div class="meta-line"><b>为何人类 ≈ 0%：</b>${esc(t.why_human_fails)}</div>
+            <div class="meta-line"><b>物理反演 / 解题思路：</b>${esc(t.how_to_solve)}</div>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+function renderFigGrid(elId, items) {
+  document.getElementById(elId).innerHTML = items.map(it => `
+    <div class="fig-card">
+      <img src="${esc(it.url)}" alt="${esc(it.title)}" loading="lazy" onclick="openModal('${esc(it.url)}', '${esc(it.title)}')">
+      <div class="fig-cap">
+        <h3>${esc(it.title)}</h3>
+        <p>${esc(it.desc)}</p>
+      </div>
+    </div>`).join('');
+}
+
+async function init() {
+  const resp = await fetch('./site_data.json?v=4');
+  DATA = await resp.json();
+  document.getElementById('linkProposal').href = DATA.meta.feishu_proposal_url;
+  document.getElementById('linkBitable').href = DATA.meta.feishu_bitable_url;
+
+  renderMilestones();
+  renderAstraTable();
+  renderFigGrid('astraFigGrid', DATA.astra_figs);
+  renderFigGrid('galleryGrid', DATA.galleries);
+  renderFigGrid('empiricalGrid', DATA.empirical_figs);
+  renderTasks();
+
+  document.querySelectorAll('#astraTabRow .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#astraTabRow .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.astraTab = btn.dataset.tab;
+      renderAstraTable();
+    });
+  });
+  document.querySelectorAll('#modeRow .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#modeRow .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      renderTasks();
+    });
+  });
+  document.querySelectorAll('#trackRow .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#trackRow .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.track = btn.dataset.track;
+      renderTasks();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input', e => { state.query = e.target.value; renderTasks(); });
+  document.querySelectorAll('#langRow .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#langRow .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.lang = btn.dataset.lang;
+      renderTasks();
+    });
+  });
+  document.getElementById('toggleAllGtBtn').addEventListener('click', e => {
+    state.allGtOpen = !state.allGtOpen;
+    e.target.textContent = state.allGtOpen ? '🙈 全部隐藏 GT' : '👁️ 全部揭晓 GT';
+    renderTasks();
+  });
+}
+init();
+</script>
+</body>
+</html>
